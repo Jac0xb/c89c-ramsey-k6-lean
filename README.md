@@ -6,7 +6,7 @@ $$
 C_{89c} \le \frac{4757458776713226325231370030032091}{105233402846062332139835966609296457728} = 0.740698319065960755\ldots \cdot 2^{-14} < 0.7406983191 \cdot 2^{-14}.
 $$
 
-This improves the prior best upper bound `[SCIEL2026]` ($0.742204211528\ldots \cdot 2^{-14}$) by $0.001505892462\ldots \cdot 2^{-14}$ (nearly $30\times$ larger than `[SCIEL2026]`'s gain over `[SK2026]`), while reducing the fractional witness to a **single rational probability** $p = 1105/1541$ (and an ultra-simple 1-digit variant $p = 5/7$ already giving $0.740700546402\ldots \cdot 2^{-14}$). To our knowledge, this is the first end-to-end Lean 4 formalization in the $C_{89}$ Ramsey multiplicity family.
+This improves the prior best upper bound `[SCIEL2026]` ($0.742204211528\ldots \cdot 2^{-14}$) by $0.001505892462\ldots \cdot 2^{-14}$ (nearly $30\times$ larger than `[SCIEL2026]`'s gain over `[SK2026]`), while reducing the fractional witness to a **single rational probability** $p = 1105/1541$ (and an ultra-simple 1-digit variant $p = 5/7$ already giving $0.740700546402\ldots \cdot 2^{-14}$). To our knowledge, this is the first Lean 4 formalization for $C_{89c}$.
 
 ---
 
