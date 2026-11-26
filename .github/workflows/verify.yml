@@ -1,0 +1,174 @@
+name: Verify C_89c Lean 4 Proof & Exact Checkers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS
+        run: sha256sum -c SHA256SUMS
+
+      - name: Install elan and Lean v4.33.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          "$HOME/.elan/bin/elan" default "$(cat lean-toolchain)"
+
+      - name: Fetch Mathlib cache and build Lean 4 proof
+        run: |
+          lake exe cache get
+          lake build
+
+      - name: Strict forbidden-token audit across all 12 .lean files
+        run: |
+          python3 - <<'EOF'
+          import glob, re, sys
+
+          PATTERN = re.compile(
+              r"\b(sorry|admit|axiom|native_decide|ofReduceBool|trustCompiler|"
+              r"implemented_by|unsafe|partial|csimp|opaque|set_option|macro|notation)\b"
+              r"|@\[extern|\blocal\s+instance\b"
+          )
+
+          def strip_lean_comments_and_strings(src: str) -> str:
+              out = []
+              i, n, depth = 0, len(src), 0
+              in_str = False
+              while i < n:
+                  if in_str:
+                      if src[i] == "\\" and i + 1 < n:
+                          out.append("  ")
+                          i += 2
+                          continue
+                      if src[i] == '"':
+                          in_str = False
+                      out.append("\n" if src[i] == "\n" else " ")
+                      i += 1
+                      continue
+                  if depth > 0:
+                      if src[i:i+2] == "/-":
+                          depth += 1
+                          out.append("  ")
+                          i += 2
+                      elif src[i:i+2] == "-/":
+                          depth -= 1
+                          out.append("  ")
+                          i += 2
+                      else:
+                          out.append("\n" if src[i] == "\n" else " ")
+                          i += 1
+                      continue
+                  if src[i:i+2] == "--":
+                      while i < n and src[i] != "\n":
+                          out.append(" ")
+                          i += 1
+                      continue
+                  if src[i:i+2] == "/-":
+                      depth += 1
+                      out.append("  ")
+                      i += 2
+                      continue
+                  if src[i] == '"':
+                      in_str = True
+                      out.append(" ")
+                      i += 1
+                      continue
+                  out.append(src[i])
+                  i += 1
+              return "".join(out)
+
+          files = sorted(["C89c.lean"] + glob.glob("C89c/*.lean"))
+          assert len(files) == 12, f"Expected 12 Lean files, found {len(files)}"
+          hits = []
+          for path in files:
+              cleaned = strip_lean_comments_and_strings(open(path, encoding="utf-8").read())
+              for ln, line in enumerate(cleaned.splitlines(), 1):
+                  for m in PATTERN.finditer(line):
+                      hits.append(f"{path}:{ln}: {m.group(0)}: {line.strip()}")
+          if hits:
+              print("\n".join(hits))
+              sys.exit(1)
+          print(f"[PASS] 0 forbidden tokens outside comments across {len(files)} Lean files.")
+          EOF
+
+      - name: Independent #print axioms and kernel inspection on all 11 headline theorems
+        run: |
+          lake env lean --stdin <<'EOF'
+          import C89c
+          import Lean
+
+          #print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon
+          #print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_1105_1541
+          #print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_5_7
+          #print axioms Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_exact
+          #print axioms Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_5_7
+          #print axioms Optim.RamseyMultiplicity6.c89c_le_exact
+          #print axioms Optim.RamseyMultiplicity6.c89c_le_exact_1105_1541
+          #print axioms Optim.RamseyMultiplicity6.c89c_le_7406983191
+          #print axioms Optim.RamseyMultiplicity6.c89c_le_07406983191_mul_2pow_neg14
+          #print axioms Optim.RamseyMultiplicity6.c89c_le_exact_5_7
+          #print axioms Optim.RamseyMultiplicity6.limsup_minMonoK6Density_le_exact
+
+          open Lean in
+          #eval show CoreM Unit from do
+            let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
+            let thms : List Name := [
+              `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon,
+              `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_1105_1541,
+              `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_5_7,
+              `Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_exact,
+              `Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_5_7,
+              `Optim.RamseyMultiplicity6.c89c_le_exact,
+              `Optim.RamseyMultiplicity6.c89c_le_exact_1105_1541,
+              `Optim.RamseyMultiplicity6.c89c_le_7406983191,
+              `Optim.RamseyMultiplicity6.c89c_le_07406983191_mul_2pow_neg14,
+              `Optim.RamseyMultiplicity6.c89c_le_exact_5_7,
+              `Optim.RamseyMultiplicity6.limsup_minMonoK6Density_le_exact
+            ]
+            let env ← getEnv
+            for nm in thms do
+              let some (.thmInfo info) := env.find? nm
+                | throwError s!"{nm} is not a theorem"
+              if info.value.hasSorry then
+                throwError s!"{nm} contains sorry in proof term"
+              let axs := (← collectAxioms nm).toList
+              for ax in axs do
+                if !allowed.contains ax then
+                  throwError s!"{nm} uses disallowed axiom {ax}"
+              IO.println s!"OK THM {nm}: axioms={axs}"
+            let defs : List Name := [
+              `Optim.RamseyMultiplicity6.Edge,
+              `Optim.RamseyMultiplicity6.monoK6Count,
+              `Optim.RamseyMultiplicity6.minMonoK6,
+              `Optim.RamseyMultiplicity6.minMonoK6Density,
+              `Optim.RamseyMultiplicity6.C89c,
+              `Optim.RamseyMultiplicity6.tMonoK6
+            ]
+            for nm in defs do
+              let some (.defnInfo info) := env.find? nm
+                | throwError s!"{nm} is not a definition"
+              if info.safety != .safe then
+                throwError s!"{nm} is not DefinitionSafety.safe"
+              IO.println s!"OK DEF {nm}: safe"
+            IO.println "C89C_CI_KERNEL_CHECK_PASS"
+          EOF
+
+      - name: Independent exact Python baseline verifier ([Fra2002], [SK2026], [SCIEL2026])
+        run: python3 verify_89c_baseline.py
+
+      - name: Independent zero-symmetry C 5-prime CRT verifier + Python CRT reconstruction
+        run: |
+          gcc -O3 -fopenmp verify_89c_crt_exact.c -o /tmp/verify_89c_crt_exact -lm
+          /tmp/verify_89c_crt_exact rosetta 1105 1541 5 | tee /tmp/crt_ci.log
+          python3 verify_89c_final.py --crt-log /tmp/crt_ci.log
