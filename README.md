@@ -1,12 +1,12 @@
 # Certified Upper Bound for the Ramsey Multiplicity of $K_6$ ($C_{89c}$) in Lean 4
 
-Standalone Lean 4 (`v4.33.1` + Mathlib) formalization, exact rational witness, and independent Python/C verification suite establishing a new upper bound on Terence Tao's optimization constant [`C_89c`](https://teorth.github.io/optimizationproblems/constants/89c.html):
+Standalone Lean 4 (`v4.33.1` + Mathlib) formalization, exact rational witness, and independent Python/C verification suite establishing an improved upper bound on Terence Tao's optimization constant [`C_89c`](https://teorth.github.io/optimizationproblems/constants/89c.html):
 
 $$
-C_{89c} \le \frac{4757458776713226325231370030032091}{105233402846062332139835966609296457728} = 0.740698319065960755\ldots \cdot 2^{-14} < 0.7406983191 \cdot 2^{-14}.
+C_{89c} \le \frac{4757458776713226325231370030032091}{105233402846062332139835966609296457728} = 0.740698319065961137\ldots \cdot 2^{-14} < 0.7406983191 \cdot 2^{-14}.
 $$
 
-This improves the prior best upper bound `[SCIEL2026]` ($0.742204211528\ldots \cdot 2^{-14}$) by $0.001505892462\ldots \cdot 2^{-14}$ (nearly $30\times$ larger than `[SCIEL2026]`'s gain over `[SK2026]`), while reducing the fractional witness to a **single rational probability** $p = 1105/1541$ (and an ultra-simple 1-digit variant $p = 5/7$ already giving $0.740700546402\ldots \cdot 2^{-14}$). To our knowledge, this is the first Lean 4 formalization for $C_{89c}$.
+This improves the prior upper bound `[SCIEL2026]` ($0.742204211528\ldots \cdot 2^{-14}$) by $0.001505892462\ldots \cdot 2^{-14}$, using a single fractional probability $p = 1105/1541$ (with a 1-digit variant $p = 5/7$ already giving $0.740700546402491994\ldots \cdot 2^{-14}$). To our knowledge, this is the first Lean 4 formalization for $C_{89c}$.
 
 ---
 
@@ -26,13 +26,13 @@ $$
 | `[SK2026]` | Fractional Hamming ($D = 2^{20}$) | $0.742254861594$ |
 | `[SCIEL2026]` | Fractional Hamming ($D = 2^{32}$) | $0.742204211528$ |
 | **This repo (`p = 5/7`)** | **$\mathrm{VO}^-(10,2)$ + 32-cut (1-digit)** | **$0.740700546402$** |
-| **This repo (`p = 1105/1541`)** | **$\mathrm{VO}^-(10,2)$ + 32-cut (headline)** | **$0.740698319066$** |
+| **This repo (`p = 1105/1541`)** | **$\mathrm{VO}^-(10,2)$ + 32-cut** | **$0.740698319066$** |
 
 ---
 
 ## 2. Construction: $\mathrm{VO}^-(10, 2)$ + 32-Element Bipartite Cut
 
-Partition $[0, 1]$ into $1024$ equal blocks indexed by $x \in \mathbb{F}_2^{10} = (\mathbb{F}_2^2)^4 \times \mathbb{F}_2^2$. For $z = x \oplus y$, let:
+Partition $[0, 1]$ into $1024$ equal-weight blocks indexed by $x \in \mathbb{F}_2^{10} = (\mathbb{F}_2^2)^4 \times \mathbb{F}_2^2$, with red edge density $q_p(x \oplus y)$ between blocks $x, y$. For $z = (z_0, \ldots, z_9) = x \oplus y \in \{0, 1\}^{10}$, let:
 - $n_1(z) := \#\{i \in \{0,1,2,3\} : z_{2i} + z_{2i+1} = 1\}$,
 - $n_2(z) := \#\{i \in \{0,1,2,3\} : z_{2i} = z_{2i+1} = 1\}$,
 - $b_8 := z_8$, $b_9 := z_9$,
@@ -65,24 +65,26 @@ with exact colour split:
 - $f_{\text{red}}(p) = (218610 + 172620 p + 115290 p^2 + 15750 p^3 + 7875 p^4) / 2^{34}$,
 - $f_{\text{blue}}(p) = (713088 - 611955 p + 217350 p^2 - 64740 p^3 + 23625 p^4 - 8667 p^5 + 3180 p^6 - 960 p^7 + 210 p^8 - 20 p^9) / 2^{34}$.
 
-The unique minimizer on $[0, 1]$ is $p^* \approx 0.717066827425234421$. Evaluating at:
-- **$p = 1105/1541$ (headline):**
-  $$f(1105/1541) = \frac{4757458776713226325231370030032091}{105233402846062332139835966609296457728} = 0.740698319065960755\ldots \cdot 2^{-14}$$
-  (agrees with $f(p^*)$ to all 15 significant digits; conservatively rounded up to $0.7406983191 \cdot 2^{-14}$).
+The unique minimizer on $[0, 1]$ is $p^* \approx 0.717066827425234408\ldots$ (with $f(p^*) \cdot 2^{14} = 0.740698319065961093\ldots$). Evaluating at:
+- **$p = 1105/1541$:**
+  $$f(1105/1541) = \frac{4757458776713226325231370030032091}{105233402846062332139835966609296457728} = 0.740698319065961137\ldots \cdot 2^{-14}$$
+  (agrees with $f(p^*)$ to 15 significant digits; conservatively rounded up to $0.7406983191 \cdot 2^{-14}$).
 - **$p = 5/7$ (1-digit variant):**
-  $$f(5/7) = \frac{489716756549}{10832338896289792} = 0.740700546402492186\ldots \cdot 2^{-14}.$$
+  $$f(5/7) = \frac{489716756549}{10832338896289792} = 0.740700546402491994\ldots \cdot 2^{-14}.$$
 
 ---
 
 ## 4. Exact Rational & Lean 4 Verification Evidence
 
-### A. Lean 4 + Mathlib Formalization (`C89c.lean`, `C89c/*.lean`)
+Full verification details and CI links are documented in [`VERIFICATION.md`](VERIFICATION.md).
 
-Pinned to `leanprover/lean4:v4.33.1` and Mathlib `v4.33.1` (`0df444a360eaa60ab8c11dca51a86af692955474`), modularized across 12 Lean files:
+### A. Lean 4 + Mathlib Formalization (`C89c.lean`, `C89c/*.lean`, `ProofAudit.lean`)
+
+Pinned to `leanprover/lean4:v4.33.1` and Mathlib `v4.33.1` (`0df444a360eaa60ab8c11dca51a86af692955474`), modularized across 12 proof modules:
 - `C89c/Defs.lean`: `Edge`, `monoK6Count`, `minMonoK6`, `minMonoK6Density`, `C89c := Filter.liminf minMonoK6Density Filter.atTop`, `tMonoK6`.
 - `C89c/Bridge.lean`: Elementary finite-$n$ probabilistic averaging (`Finset.sum` + `Fintype.prod_sum`, zero measure theory) proving $\forall n \ge 6,\; \exists G : \mathrm{SimpleGraph}\,(\mathrm{Fin}\,n),\; k_6(G)/\binom{n}{6} \le t_{\mathrm{mono}}(K_6, W)$ with zero $O(1/n)$ error, plus `c89c_le_tMonoK6` and `limsup_minMonoK6Density_le_tMonoK6`.
 - `C89c/Graphon.lean`, `C89c/OrbitsLib.lean`, `C89c/OrbitsData.lean`, `C89c/Orbits.lean`: Exact $\mathrm{Stab}_{\mathrm{GL}(4,2)}(\mathbf{1}) \times S_6$ orbit collapse (`1 → 3 → 8 → 20 → 49 → 114 → 49`).
-- `C89c/LinearF2.lean`, `C89c/Cert0.lean`–`C89c/Cert3.lean`, `C89c.lean`: Kernel-checked $\mathbb{F}_2^{20}$ RREF linear-system certificates proving `tMonoK6_vo10Graphon` and all 11 headline theorems:
+- `C89c/LinearF2.lean`, `C89c/Cert0.lean`–`C89c/Cert3.lean`, `C89c.lean`: Kernel-checked $\mathbb{F}_2^{20}$ RREF linear-system certificates proving `tMonoK6_vo10Graphon` and all 11 main theorems:
   - `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon`
   - `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_1105_1541`
   - `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_5_7`
@@ -93,11 +95,10 @@ Pinned to `leanprover/lean4:v4.33.1` and Mathlib `v4.33.1` (`0df444a360eaa60ab8c
   - `Optim.RamseyMultiplicity6.c89c_le_exact_5_7`
   - `Optim.RamseyMultiplicity6.limsup_minMonoK6Density_le_exact`
 
-Independent verification results (full raw logs in [`NOTES/verify_c89c.md`](NOTES/verify_c89c.md) and [`NOTES/adversary_records_report.md`](NOTES/adversary_records_report.md)):
-- **Clean from-scratch `lake build`:** exit code `0`, 0 errors, 0 warnings (`1:57.22` wall clock on Apple Silicon ARM64).
-- **Strict forbidden-token audit:** **0** outside-comment occurrences across all 12 `.lean` files of `sorry`, `admit`, `axiom`, `native_decide`, `ofReduceBool`, `trustCompiler`, `implemented_by`, `@[extern`, `unsafe`, `partial`, `csimp`, `opaque`, `set_option`, `macro`, `notation`, or `local instance`.
-- **Axiom footprint:** ALL 11 headline theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (`value.hasSorry = false`, all 6 core definitions `DefinitionSafety.safe`).
-- **Statement-fidelity audit:** 10 direct Lean small-case sanity checks on `C89c/Defs.lean` pass; `exists_graph_monoK6Density_le_exact` and `limsup_minMonoK6Density_le_exact` close any `liminf`-vs-`lim` gap.
+Verification status:
+- **Public Linux CI (`ubuntu-latest`):** GitHub Actions run [`45913107203`](https://github.com/Jac0xb/c89c-ramsey-k6-lean/actions/runs/45913107203) passed all checks in **12m 24s**.
+- **Hard-fail axiom gate (`lake env lean ProofAudit.lean`):** All 11 theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (`hasSorry = false`, zero `native_decide`, zero `Lean.ofReduceBool`), and all 6 core definitions pass `DefinitionSafety.safe`.
+- **Forbidden-token audit:** **0** outside-comment occurrences across all 12 proof files of `sorry`, `admit`, `axiom`, `native_decide`, `ofReduceBool`, `trustCompiler`, `implemented_by`, `@[extern`, `unsafe`, `partial`, `csimp`, `opaque`, `set_option`, `macro`, `notation`, or `local instance`.
 
 ### B. Independent Exact Rational Checkers (Outside Lean)
 
@@ -109,11 +110,9 @@ Independent verification results (full raw logs in [`NOTES/verify_c89c.md`](NOTE
 
 ## 5. Assumed / Unverified
 
-As documented in [`NOTES/adversary_records_report.md`](NOTES/adversary_records_report.md) (`AR-05`):
-1. **Trusted Computing Base (TCB):** Formal soundness relies on the Lean `v4.33.1` kernel and Mathlib `v4.33.1`; no external independent kernel export checker (`lean4checker`, `nanoda`, `con-ron`) has been run yet.
-2. **Linux CI:** Local verification ran on macOS ARM64 (`Darwin 27.2.0 arm64`); GitHub Actions Linux `x86_64` verification (`.github/workflows/verify.yml`) executes once pushed.
-3. **Palomar registry version:** This repo pins Lean `v4.33.1`, whereas Palomar registration requires Lean `≥ v4.35.0`; accordingly, the draft `teorth/optimizationproblems` patch (`teorth-89c-pr.patch`) conservatively retains `*` pending community replay or a future Palomar upgrade.
-4. **Limit existence:** `C89c` is defined via `Filter.liminf` without formalizing monotonicity/convergence of `minMonoK6Density n`; this cannot weaken the upper bound because both `exists_graph_monoK6Density_le_exact` ($\forall n \ge 6$) and `limsup_minMonoK6Density_le_exact` are formally proved.
+1. **Trusted Computing Base (TCB):** Formal soundness relies on the Lean `v4.33.1` kernel and Mathlib `v4.33.1`; no external independent kernel export checker (`lean4checker`, `nanoda`) has been run yet.
+2. **Palomar registry version:** This repository pins Lean `v4.33.1`, whereas Palomar registration requires Lean `≥ v4.35.0`; accordingly, the `teorth/optimizationproblems` submission retains `*` pending community replay or a future Palomar upgrade.
+3. **Limit existence:** `C89c` is defined via `Filter.liminf` without formalizing monotonicity/convergence of `minMonoK6Density n`; this cannot weaken the upper bound because both `exists_graph_monoK6Density_le_exact` ($\forall n \ge 6$) and `limsup_minMonoK6Density_le_exact` are formally proved.
 
 ---
 
@@ -123,19 +122,12 @@ As documented in [`NOTES/adversary_records_report.md`](NOTES/adversary_records_r
 # 1. Verify file integrity
 shasum -a 256 -c SHA256SUMS   # or: sha256sum -c SHA256SUMS
 
-# 2. Build Lean 4 proof and check axioms
+# 2. Build Lean 4 proof and run hard-fail axiom/sorry gate
 lake exe cache get
 lake build
-lake env lean --stdin <<'EOF'
-import C89c
-#print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon
-#print axioms Optim.RamseyMultiplicity6.c89c_le_exact
-#print axioms Optim.RamseyMultiplicity6.c89c_le_07406983191_mul_2pow_neg14
-#print axioms Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_exact
-#print axioms Optim.RamseyMultiplicity6.limsup_minMonoK6Density_le_exact
-EOF
+lake env lean ProofAudit.lean
 
-# 3. Reproduce prior records [Fra2002], [SK2026], [SCIEL2026] exactly
+# 3. Reproduce prior bounds [Fra2002], [SK2026], [SCIEL2026] exactly (~1s)
 python3 verify_89c_baseline.py
 
 # 4. Run zero-symmetry 5-prime C CRT verifier and reconstruct exact rational
@@ -153,4 +145,4 @@ python3 verify_89c_final.py --crt-log /tmp/crt_1105_1541.log
 
 ## 7. AI Assistance Disclosure
 
-The construction search, exact rational evaluators, Lean 4 formalization, and verification scripts in this repository were developed with AI assistance and audited by independent clean-build verification and statement-fidelity checks (`NOTES/verify_c89c.md`, `NOTES/adversary_records_report.md`), with human review before submission. Every mathematical claim is mechanically checked by Lean 4's kernel (standard axioms only) and corroborated by independent zero-float Python and C CRT checkers.
+The construction search, exact rational evaluators, Lean 4 formalization, and verification scripts in this repository were prepared with AI assistance (Gemini 4 Neon) under human direction and review; the human contributor directed the work and reviewed the mathematical definitions, theorem statements, axiom checks, Linux CI logs, and documentation. Every mathematical claim is mechanically checked by Lean 4's kernel (standard axioms only) and corroborated by independent zero-float Python and C CRT checkers.

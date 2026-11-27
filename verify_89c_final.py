@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
 """
-Standalone generator + exact rational verifier for our BRAND-NEW C_89c (K_6 Ramsey multiplicity)
-WORLD RECORD:
+Standalone generator + exact rational verifier for the C_89c (K_6 Ramsey multiplicity)
+VO^-(10,2) + 32-cut step-graphon upper bound:
   C_89c <= 4757458776713226325231370030032091 / 105233402846062332139835966609296457728
-         = 4.520863763830329437... * 10^-5
-         = 0.740698319065960755... * 2^-14
-  (and ultra-simple 1-digit-parameter variant p = 5/7:
+         = 4.520863763830329207... * 10^-5
+         = 0.740698319065961137... * 2^-14
+  (and 1-digit-parameter variant p = 5/7:
   C_89c <= 489716756549 / 10832338896289792
-         = 0.740700546402492186... * 2^-14)
+         = 0.740700546402491994... * 2^-14)
 
-Beats [SCIEL2026] (0.742204211528050... * 2^-14) by -0.001505892462... * 2^-14!
+Improves [SCIEL2026] (0.742204211528050... * 2^-14) by 0.001505892462... * 2^-14.
 
-Uses ZERO floating-point arithmetic in any verification check!
+Uses ZERO floating-point arithmetic in any verification check or decimal formatting!
 """
+from decimal import Decimal, localcontext
 from fractions import Fraction
 import hashlib
 import json
 import sys
 import time
+
+def frac_fixed(q: Fraction, places: int) -> str:
+    with localcontext() as ctx:
+        ctx.prec = 60
+        d = Decimal(q.numerator) / Decimal(q.denominator)
+        return f"{d:.{places}f}"
+
+def frac_sci(q: Fraction, places: int) -> str:
+    with localcontext() as ctx:
+        ctx.prec = 60
+        d = Decimal(q.numerator) / Decimal(q.denominator)
+        return f"{d:.{places}e}"
 
 SCIEL_NUM = 67432845284234356713012367110897548622422530589772294031336898680659579871445572986246952507783885816983659288359622409120016266716137
 SCIEL_DEN = 1488565707357402911845015158554633286356257506687627387456491927921949262056238946972039271861787782268441644249633132407878864135402815488
@@ -159,11 +172,11 @@ def write_witness():
             "exact_density": f"{f_fine.numerator}/{f_fine.denominator}",
             "exact_red_density": f"{r_fine.numerator}/{r_fine.denominator}",
             "exact_blue_density": f"{b_fine.numerator}/{b_fine.denominator}",
-            "scaled_by_2_pow_14_decimal": f"{float(f_fine * (1 << 14)):.15f}",
-            "raw_decimal": f"{float(f_fine):.18e}",
+            "scaled_by_2_pow_14_decimal": frac_fixed(f_fine * (1 << 14), 15),
+            "raw_decimal": frac_sci(f_fine, 18),
             "upper_bound_2_pow_14": "0.7406983191 * 2^-14",
             "strictly_beats_SCIEL2026": True,
-            "exact_margin_below_SCIEL2026_scaled": f"{float(margin_fine * (1 << 14)):.12f}",
+            "exact_margin_below_SCIEL2026_scaled": frac_fixed(margin_fine * (1 << 14), 12),
         },
         "simple_alternative_certificate": {
             "probability_numerator": 5,
@@ -171,15 +184,15 @@ def write_witness():
             "exact_density": f"{f_simple.numerator}/{f_simple.denominator}",
             "exact_red_density": f"{r_simple.numerator}/{r_simple.denominator}",
             "exact_blue_density": f"{b_simple.numerator}/{b_simple.denominator}",
-            "scaled_by_2_pow_14_decimal": f"{float(f_simple * (1 << 14)):.15f}",
-            "raw_decimal": f"{float(f_simple):.18e}",
+            "scaled_by_2_pow_14_decimal": frac_fixed(f_simple * (1 << 14), 15),
+            "raw_decimal": frac_sci(f_simple, 18),
             "upper_bound_2_pow_14": "0.7407005465 * 2^-14",
             "strictly_beats_SCIEL2026": True,
-            "exact_margin_below_SCIEL2026_scaled": f"{float(margin_simple * (1 << 14)):.12f}",
+            "exact_margin_below_SCIEL2026_scaled": frac_fixed(margin_simple * (1 << 14), 12),
         },
         "previous_record_SCIEL2026": {
             "exact_density": f"{SCIEL_EXACT.numerator}/{SCIEL_EXACT.denominator}",
-            "scaled_by_2_pow_14_decimal": f"{float(SCIEL_EXACT * (1 << 14)):.15f}",
+            "scaled_by_2_pow_14_decimal": frac_fixed(SCIEL_EXACT * (1 << 14), 15),
         },
     }
 
@@ -212,7 +225,7 @@ if __name__ == "__main__":
         tot, r, b, np_used = verify_crt_log(log_fine, 1105, 1541, f_fine, r_fine, b_fine)
         print(f"ZERO-SYMMETRY {np_used}-PRIME CRT CHECK (p=1105/1541): 100% EXACT PASS (red, blue, total, check-prime)!")
         print(f"  EXACT FRAC = {tot.numerator} / {tot.denominator}")
-        print(f"  val * 2^14 = {float(tot * (1 << 14)):.15f}")
+        print(f"  val * 2^14 = {frac_fixed(tot * (1 << 14), 15)}")
         print(f"  STRICTLY < SCIEL2026? {tot < SCIEL_EXACT}")
         assert tot < SCIEL_EXACT
     elif "--crt-log" in sys.argv:

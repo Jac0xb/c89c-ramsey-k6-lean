@@ -92,7 +92,7 @@
     "exact_red_density": "2309551530486952185/96879169567459612033024",
     "exact_blue_density": "17989971624290343817768790821620043/841867222768498657118687732874371661824",
     "scaled_by_2_pow_14_decimal": "0.740698319065961",
-    "raw_decimal": "4.520863763830329437e-05",
+    "raw_decimal": "4.520863763830329207e-5",
     "upper_bound_2_pow_14": "0.7406983191 * 2^-14",
     "strictly_beats_SCIEL2026": true,
     "exact_margin_below_SCIEL2026_scaled": "0.001505892462"
@@ -104,7 +104,7 @@
     "exact_red_density": "140122755/5892695130112",
     "exact_blue_density": "14856570416141/693269689362546688",
     "scaled_by_2_pow_14_decimal": "0.740700546402492",
-    "raw_decimal": "4.520877358413647118e-05",
+    "raw_decimal": "4.520877358413647430e-5",
     "upper_bound_2_pow_14": "0.7407005465 * 2^-14",
     "strictly_beats_SCIEL2026": true,
     "exact_margin_below_SCIEL2026_scaled": "0.001503665126"

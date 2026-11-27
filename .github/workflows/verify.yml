@@ -102,67 +102,8 @@ jobs:
           print(f"[PASS] 0 forbidden tokens outside comments across {len(files)} Lean files.")
           EOF
 
-      - name: Independent #print axioms and kernel inspection on all 11 headline theorems
-        run: |
-          lake env lean --stdin <<'EOF'
-          import C89c
-          import Lean
-
-          #print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon
-          #print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_1105_1541
-          #print axioms Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_5_7
-          #print axioms Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_exact
-          #print axioms Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_5_7
-          #print axioms Optim.RamseyMultiplicity6.c89c_le_exact
-          #print axioms Optim.RamseyMultiplicity6.c89c_le_exact_1105_1541
-          #print axioms Optim.RamseyMultiplicity6.c89c_le_7406983191
-          #print axioms Optim.RamseyMultiplicity6.c89c_le_07406983191_mul_2pow_neg14
-          #print axioms Optim.RamseyMultiplicity6.c89c_le_exact_5_7
-          #print axioms Optim.RamseyMultiplicity6.limsup_minMonoK6Density_le_exact
-
-          open Lean in
-          #eval show CoreM Unit from do
-            let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
-            let thms : List Name := [
-              `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon,
-              `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_1105_1541,
-              `Optim.RamseyMultiplicity6.tMonoK6_vo10Graphon_5_7,
-              `Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_exact,
-              `Optim.RamseyMultiplicity6.exists_graph_monoK6Density_le_5_7,
-              `Optim.RamseyMultiplicity6.c89c_le_exact,
-              `Optim.RamseyMultiplicity6.c89c_le_exact_1105_1541,
-              `Optim.RamseyMultiplicity6.c89c_le_7406983191,
-              `Optim.RamseyMultiplicity6.c89c_le_07406983191_mul_2pow_neg14,
-              `Optim.RamseyMultiplicity6.c89c_le_exact_5_7,
-              `Optim.RamseyMultiplicity6.limsup_minMonoK6Density_le_exact
-            ]
-            let env ← getEnv
-            for nm in thms do
-              let some (.thmInfo info) := env.find? nm
-                | throwError s!"{nm} is not a theorem"
-              if info.value.hasSorry then
-                throwError s!"{nm} contains sorry in proof term"
-              let axs := (← collectAxioms nm).toList
-              for ax in axs do
-                if !allowed.contains ax then
-                  throwError s!"{nm} uses disallowed axiom {ax}"
-              IO.println s!"OK THM {nm}: axioms={axs}"
-            let defs : List Name := [
-              `Optim.RamseyMultiplicity6.Edge,
-              `Optim.RamseyMultiplicity6.monoK6Count,
-              `Optim.RamseyMultiplicity6.minMonoK6,
-              `Optim.RamseyMultiplicity6.minMonoK6Density,
-              `Optim.RamseyMultiplicity6.C89c,
-              `Optim.RamseyMultiplicity6.tMonoK6
-            ]
-            for nm in defs do
-              let some (.defnInfo info) := env.find? nm
-                | throwError s!"{nm} is not a definition"
-              if info.safety != .safe then
-                throwError s!"{nm} is not DefinitionSafety.safe"
-              IO.println s!"OK DEF {nm}: safe"
-            IO.println "C89C_CI_KERNEL_CHECK_PASS"
-          EOF
+      - name: "Independent #print axioms and ProofAudit.lean kernel gate"
+        run: lake env lean ProofAudit.lean
 
       - name: Independent exact Python baseline verifier ([Fra2002], [SK2026], [SCIEL2026])
         run: python3 verify_89c_baseline.py
